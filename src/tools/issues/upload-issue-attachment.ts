@@ -13,7 +13,7 @@ exports.aiTool = {
     type: 'object',
     properties: {
       issueId: { type: 'string', description: 'Issue ID (e.g. "DEMO-123")' },
-      filePath: { type: 'string', description: 'Absolute path of a local file (max 10 MB): png, jpg, jpeg, pdf, txt, md, csv, xls, xlsx, doc, docx, mp4, mov or webm. Must be inside a folder listed in YOUTRACK_UPLOAD_DIRS. Do not combine with content.' },
+      filePath: { type: 'string', description: 'Absolute path of a local file (max 10 MB): png, jpg, jpeg, pdf, txt, md, csv, json, xls, xlsx, doc, docx, mp4, mov or webm. Must be inside a folder listed in YOUTRACK_UPLOAD_DIRS. Do not combine with content.' },
       fileName: { type: 'string', description: 'Name of the attachment including extension (e.g. "screenshot.png"). Required with content; defaults to the file name with filePath, and must then keep the same file type.' },
       content: { type: 'string', description: 'File content encoded as base64 (max 10 MB before encoding). Do not combine with filePath.' },
       mimeType: { type: 'string', description: 'MIME type (e.g. "image/png"). Required with content; not accepted with filePath.' },

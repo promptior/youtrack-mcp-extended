@@ -193,7 +193,7 @@ Create a bug in the DEMO project titled "Login fails on Safari" assigned to john
 
 | Tool | Description |
 |---|---|
-| `upload_issue_attachment` | Upload a file to an issue (max 10 MB). Pass `filePath` for a local file (needs `YOUTRACK_UPLOAD_DIRS`; only png, jpg, jpeg, pdf, txt, md, csv, xls, xlsx, doc, docx, mp4, mov, webm), or `fileName`, `mimeType` and base64-encoded `content` for small generated content. One file per call. |
+| `upload_issue_attachment` | Upload a file to an issue (max 10 MB). Pass `filePath` for a local file (needs `YOUTRACK_UPLOAD_DIRS`; only png, jpg, jpeg, pdf, txt, md, csv, json, xls, xlsx, doc, docx, mp4, mov, webm), or `fileName`, `mimeType` and base64-encoded `content` for small generated content. One file per call. |
 | `get_issue_attachments` | List all attachments on an issue (name, size, MIME type, URL, uploader). |
 | `delete_issue_attachment` | Delete a specific attachment by ID. |
 
