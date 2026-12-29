@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { delimiter } from 'path';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import {
@@ -7,11 +8,13 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 import { ALL_TOOLS, AiTool } from './tools-registry';
+import { checkUploadDirs } from '../lib/file-source';
 
 export interface BaseCtx {
   settings: {
     youtrackBaseUrl: string;
     apiToken: string;
+    uploadDirs?: string[];
   };
 }
 
@@ -90,8 +93,14 @@ export async function main() {
     settings: {
       youtrackBaseUrl: YOUTRACK_URL,
       apiToken: YOUTRACK_TOKEN,
+      // Folders that upload_issue_attachment may read from; none disables filePath.
+      uploadDirs: (process.env.YOUTRACK_UPLOAD_DIRS || '').split(delimiter).filter(Boolean),
     },
   };
+
+  for (const problem of checkUploadDirs(baseCtx.settings.uploadDirs || []).problems) {
+    process.stderr.write(`Warning: ignoring YOUTRACK_UPLOAD_DIRS entry: ${problem}\n`);
+  }
 
   process.stderr.write(`YouTrack Extended MCP: ${ALL_TOOLS.length} tools loaded\n`);
 

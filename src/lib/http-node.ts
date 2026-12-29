@@ -34,6 +34,11 @@ function buildResponse(body: string, statusCode: number): SyncResponse {
   };
 }
 
+// Quotes a value for curl's -F syntax, where an unquoted ',' or ';' is a separator.
+function quoteFormValue(value: string): string {
+  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+}
+
 class Connection {
   private baseUrl: string;
   private headers: Header[] = [];
@@ -70,32 +75,42 @@ class Connection {
   postMultipart(uri: string, fileName: string, mimeType: string, base64Content: string): SyncResponse {
     const url = this.resolveUrl(uri);
     // Strip path separators to prevent traversal — fileName comes from user input
-    const safeName = basename(fileName) || 'upload';
+    const safeName = basename(fileName).replace(/[\r\n]/g, '') || 'upload';
     const dir = mkdtempSync(join(tmpdir(), 'yt-upload-'));
-    const filePath = join(dir, safeName);
+    // Fixed temp name: the real name only travels in the form's filename.
+    // curl runs inside dir, so the form refers to it without the temp path.
+    const filePath = join(dir, 'upload');
     try {
       writeFileSync(filePath, Buffer.from(base64Content, 'base64'));
 
-      const args: string[] = ['-s', '-w', '\n__STATUS__%{http_code}__STATUS__'];
+      const args: string[] = ['-sS', '-w', '\n__STATUS__%{http_code}__STATUS__'];
       for (const h of this.headers) {
         if (h.name.toLowerCase() === 'content-type') continue;
         args.push('-H', `${h.name}: ${h.value}`);
       }
       args.push('-X', 'POST');
-      args.push('-F', `file=@${filePath};type=${mimeType};filename=${safeName}`);
+      // The form goes through stdin as a curl config: on Windows, curl garbles
+      // non-ASCII characters (accents, ñ) received as command-line arguments.
+      const form = `file=@upload;type=${mimeType};filename=${quoteFormValue(safeName)}`;
+      args.push('-K', '-');
       args.push(url);
 
       const raw = execFileSync('curl', args, {
         encoding: 'utf8',
         maxBuffer: 20 * 1024 * 1024,
         timeout: 60000,
+        cwd: dir,
+        input: `form = ${quoteFormValue(form)}\n`,
+        stdio: ['pipe', 'pipe', 'pipe'],
       });
       const statusMatch = raw.match(/\n__STATUS__(\d+)__STATUS__$/);
       const statusCode = statusMatch ? parseInt(statusMatch[1], 10) : 0;
       const responseBody = raw.replace(/\n__STATUS__\d+__STATUS__$/, '');
       return buildResponse(responseBody, statusCode);
     } catch (err: any) {
-      return { response: '', code: 0, isSuccess: false, exception: err, headers: [] };
+      // Never report err.message: it repeats the whole command, token included.
+      const detail = String(err.stderr || '').trim() || err.code || `curl exit status ${err.status}`;
+      return { response: detail, code: 0, isSuccess: false, exception: err, headers: [] };
     } finally {
       // Best-effort cleanup; ignore errors (file may already be gone).
       try { unlinkSync(filePath); } catch { /* noop */ }
