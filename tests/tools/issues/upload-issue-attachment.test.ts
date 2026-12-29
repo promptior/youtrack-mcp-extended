@@ -218,11 +218,11 @@ describe('upload_issue_attachment', () => {
       return file;
     };
 
-    const run = (args: object, uploadDirs: string[] = [allowed]) =>
+    const run = (args: object) =>
       uploadIssueAttachment.aiTool.execute({
         issueId: 'DEMO-1',
         ...args,
-        settings: { ...defaultSettings, uploadDirs },
+        settings: defaultSettings,
       });
 
     it('reads the file and infers name and MIME type', () => {
@@ -234,6 +234,13 @@ describe('upload_issue_attachment', () => {
         'image/png',
         Buffer.from('hello').toString('base64'),
       ]);
+    });
+
+    it('accepts any folder without configuration', () => {
+      const other = path.join(root, '.hidden', 'deep');
+      fs.mkdirSync(other, { recursive: true });
+
+      expect(run({ filePath: write(path.join(other, 'a.png')) }).id).toBe('a-3');
     });
 
     it('lets fileName rename the attachment', () => {
@@ -260,22 +267,8 @@ describe('upload_issue_attachment', () => {
     );
 
     it.each([
-      ['no folders are configured', () => ({ args: { filePath: write(path.join(allowed, 'a.txt')) }, dirs: [] }), /filePath is disabled/],
       ['the path is relative', () => ({ args: { filePath: 'a.txt' } }), /absolute path/],
       ['the file does not exist', () => ({ args: { filePath: path.join(allowed, 'nope.txt') } }), /File not found/],
-      ['the file is outside', () => ({ args: { filePath: write(path.join(root, 'secret.txt')) } }), /outside the allowed/],
-      ['the path escapes with ..', () => {
-        write(path.join(root, 'secret.txt'));
-        return { args: { filePath: `${allowed}${path.sep}..${path.sep}secret.txt` } };
-      }, /outside the allowed/],
-      ['a link points outside', () => {
-        const outside = path.join(root, 'private');
-        fs.mkdirSync(outside);
-        write(path.join(outside, 'secret.txt'));
-        // A junction needs no special privileges on Windows; ignored elsewhere.
-        fs.symlinkSync(outside, path.join(allowed, 'link'), 'junction');
-        return { args: { filePath: path.join(allowed, 'link', 'secret.txt') } };
-      }, /outside the allowed/],
       ['the path is a folder', () => {
         fs.mkdirSync(path.join(allowed, 'sub'));
         return { args: { filePath: path.join(allowed, 'sub') } };
@@ -286,13 +279,11 @@ describe('upload_issue_attachment', () => {
       ['there is no extension', () => ({ args: { filePath: write(path.join(allowed, 'id_rsa')) } }), /File type not allowed/],
       ['the new name changes the type', () => ({ args: { filePath: write(path.join(allowed, 'a.txt')), fileName: 'x.html' } }), /must keep the file type/],
       ['mimeType is passed', () => ({ args: { filePath: write(path.join(allowed, 'a.txt')), mimeType: 'text/html' } }), /mimeType is not accepted/],
-      ['the configured folder is relative', () => ({ args: { filePath: write(path.join(allowed, 'a.txt')) }, dirs: ['.'] }), /is not an absolute path/],
-      ['the configured folder does not exist', () => ({ args: { filePath: write(path.join(allowed, 'a.txt')) }, dirs: [path.join(root, 'nope')] }), /does not exist/],
       ['filePath and content are both passed', () => ({ args: { filePath: write(path.join(allowed, 'a.txt')), content: 'dGVzdA==' } }), /not both/],
-    ])('refuses when %s', (_case, setup: () => { args: object; dirs?: string[] }, error) => {
-      const { args, dirs } = setup();
+    ])('refuses when %s', (_case, setup: () => { args: object }, error) => {
+      const { args } = setup();
 
-      expect(() => run(args, dirs)).toThrow(error);
+      expect(() => run(args)).toThrow(error);
       expect(postMultipart).not.toHaveBeenCalled();
     });
   });
