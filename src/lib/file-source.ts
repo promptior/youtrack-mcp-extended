@@ -19,6 +19,8 @@ const MIME_TYPES: Record<string, string> = {
   '.md': 'text/markdown',
   '.csv': 'text/csv',
   '.json': 'application/json',
+  '.yaml': 'application/yaml',
+  '.rs': 'text/x-rust',
   '.xls': 'application/vnd.ms-excel',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   '.doc': 'application/msword',

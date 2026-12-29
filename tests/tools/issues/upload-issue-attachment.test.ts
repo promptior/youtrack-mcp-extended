@@ -250,7 +250,7 @@ describe('upload_issue_attachment', () => {
       expect(postMultipart.mock.calls[0].slice(1, 3)).toEqual(['photo.jpeg', 'image/jpeg']);
     });
 
-    it.each(['png', 'jpg', 'jpeg', 'pdf', 'txt', 'md', 'csv', 'json', 'xls', 'xlsx', 'doc', 'docx', 'mp4', 'mov', 'webm'])(
+    it.each(['png', 'jpg', 'jpeg', 'pdf', 'txt', 'md', 'csv', 'json', 'yaml', 'rs', 'xls', 'xlsx', 'doc', 'docx', 'mp4', 'mov', 'webm'])(
       'accepts .%s files',
       extension => {
         run({ filePath: write(path.join(allowed, `file.${extension}`)) });
