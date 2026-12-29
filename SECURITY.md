@@ -46,11 +46,11 @@ behalf. Understanding what is and is not a vulnerability here saves everyone tim
 
 ## Local file uploads
 
-`upload_issue_attachment` can read a local file when given `filePath`. Because the path comes
-from the model, it is restricted: the file must be inside a folder listed in
-`YOUTRACK_UPLOAD_DIRS` (unset disables it), have an allowed extension and be at most 10 MB.
-The check looks at the extension, not at what the file contains, and does not apply to
-`content`, which the caller supplies itself. A way to read a file outside those limits is in scope.
+`upload_issue_attachment` can read a local file from any folder when given `filePath`. The
+file must have an allowed extension and be at most 10 MB. The path comes from the model, so
+content it reads could try to make it attach a file nobody asked for: keep the MCP client's
+confirmation prompt on for this tool, and review files that may hold secrets. The extension
+is checked, not what the file contains.
 
 ## Operator guidance
 
