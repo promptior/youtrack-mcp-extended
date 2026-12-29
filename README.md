@@ -116,6 +116,8 @@ claude mcp add youtrack-mcp-extended \
 | `YOUTRACK_TOKEN` | ✅ | Permanent token with appropriate permissions (see [Authentication](#authentication)) |
 | `YOUTRACK_UPLOAD_DIRS` | — | Folders `upload_issue_attachment` may read files from, separated by `;` on Windows and `:` on macOS/Linux. Use absolute paths; other entries are ignored. Subfolders included. Unset: uploading by `filePath` is disabled. |
 
+> ⚠ Point `YOUTRACK_UPLOAD_DIRS` to a folder that only holds files meant to be shared, such as an evidence folder, not your home folder. Only the file extension is checked, not the content, so a `.json`, `.yaml` or `.txt` file with passwords or tokens inside would be uploaded. We recommend reviewing files like these before authorizing their upload.
+
 ---
 
 ## Tool Reference
