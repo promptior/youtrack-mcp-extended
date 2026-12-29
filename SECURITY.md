@@ -44,6 +44,14 @@ behalf. Understanding what is and is not a vulnerability here saves everyone tim
   its environment or MCP client config. That attacker can read the token directly.
 - Anything requiring a modified YouTrack instance or a compromised YouTrack administrator.
 
+## Local file uploads
+
+`upload_issue_attachment` can read a local file when given `filePath`. Because the path comes
+from the model, it is restricted: the file must be inside a folder listed in
+`YOUTRACK_UPLOAD_DIRS` (unset disables it), have an allowed extension and be at most 10 MB.
+The check looks at the extension, not at what the file contains, and does not apply to
+`content`, which the caller supplies itself. A way to read a file outside those limits is in scope.
+
 ## Operator guidance
 
 - Grant the permanent token the narrowest scope that covers your workflows.

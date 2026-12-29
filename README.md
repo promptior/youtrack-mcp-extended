@@ -114,6 +114,7 @@ claude mcp add youtrack-mcp-extended \
 |---|---|---|
 | `YOUTRACK_URL` | ✅ | Base URL of your YouTrack instance (e.g., `https://mycompany.youtrack.cloud`) |
 | `YOUTRACK_TOKEN` | ✅ | Permanent token with appropriate permissions (see [Authentication](#authentication)) |
+| `YOUTRACK_UPLOAD_DIRS` | — | Folders `upload_issue_attachment` may read files from, separated by `;` on Windows and `:` on macOS/Linux. Use absolute paths; other entries are ignored. Subfolders included. Unset: uploading by `filePath` is disabled. |
 
 ---
 
@@ -192,9 +193,17 @@ Create a bug in the DEMO project titled "Login fails on Safari" assigned to john
 
 | Tool | Description |
 |---|---|
-| `upload_issue_attachment` | Upload a file to an issue. Pass `fileName`, `mimeType`, and base64-encoded `content` (max 10 MB before encoding). Uses multipart/form-data internally. |
+| `upload_issue_attachment` | Upload a file to an issue (max 10 MB). Pass `filePath` for a local file (needs `YOUTRACK_UPLOAD_DIRS`; only png, jpg, jpeg, pdf, txt, md, csv, xls, xlsx, doc, docx, mp4, mov, webm), or `fileName`, `mimeType` and base64-encoded `content` for small generated content. One file per call. |
 | `get_issue_attachments` | List all attachments on an issue (name, size, MIME type, URL, uploader). |
 | `delete_issue_attachment` | Delete a specific attachment by ID. |
+
+**Example:**
+```
+Attach C:\Users\me\Pictures\error.png to DEMO-123
+→ upload_issue_attachment(issueId="DEMO-123", filePath="C:\\Users\\me\\Pictures\\error.png")
+```
+
+Images pasted into the chat have no path: save them to an allowed folder first.
 
 ---
 
