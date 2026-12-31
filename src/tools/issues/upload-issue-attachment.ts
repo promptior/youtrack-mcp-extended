@@ -13,7 +13,7 @@ exports.aiTool = {
     type: 'object',
     properties: {
       issueId: { type: 'string', description: 'Issue ID (e.g. "DEMO-123")' },
-      filePath: { type: 'string', description: 'Absolute path of a local file (max 10 MB): png, jpg, jpeg, pdf, txt, md, csv, json, yaml, yml, rs, xls, xlsx, doc, docx, mp4, mov or webm. Must be inside a folder listed in YOUTRACK_UPLOAD_DIRS. Do not combine with content.' },
+      filePath: { type: 'string', description: 'Absolute path of a local file (max 10 MB): png, jpg, jpeg, pdf, txt, md, csv, json, yaml, yml, rs, xls, xlsx, doc, docx, mp4, mov or webm. Any folder. Only pass a file the user asked to attach. Do not combine with content.' },
       fileName: { type: 'string', description: 'Name of the attachment including extension (e.g. "screenshot.png"). Required with content; defaults to the file name with filePath, and must then keep the same file type.' },
       content: { type: 'string', description: 'File content encoded as base64 (max 10 MB before encoding). Do not combine with filePath.' },
       mimeType: { type: 'string', description: 'MIME type (e.g. "image/png"). Required with content; not accepted with filePath.' },
@@ -47,7 +47,7 @@ exports.aiTool = {
       let { fileName, mimeType, content } = ctx;
       if (ctx.filePath) {
         if (mimeType) throw new Error('mimeType is not accepted with filePath: it comes from the file extension');
-        const file = readUploadFile(ctx.filePath, ctx.settings?.uploadDirs);
+        const file = readUploadFile(ctx.filePath);
         if (fileName && mimeTypeFor(fileName) !== file.mimeType) {
           throw new Error(`fileName "${fileName}" must keep the file type of ${ctx.filePath}`);
         }
